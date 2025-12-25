@@ -18,12 +18,11 @@ func (s ParcelStore) Add(p Parcel) (int, error) {
 
 	const query = `
 	INSERT INTO parcel 
-	(number, client, status, address, created_at) 
+	(client, status, address, created_at) 
 	VALUES 
-	(:number, :client, :status, :address, :created_at)`
+	(:client, :status, :address, :created_at)`
 
 	res, err := s.db.Exec(query,
-		sql.Named("number", p.Number),
 		sql.Named("client", p.Client),
 		sql.Named("status", p.Status),
 		sql.Named("address", p.Address),
@@ -77,11 +76,10 @@ func (s ParcelStore) GetByClient(client int) ([]Parcel, error) {
 	rows, err := s.db.Query(query,
 		sql.Named("client", client),
 	)
-	defer rows.Close()
-
 	if err != nil {
 		return nil, fmt.Errorf("path: %s error: %w", op, err)
 	}
+	defer rows.Close()
 
 	var res []Parcel
 	for rows.Next() {
@@ -147,7 +145,7 @@ func (s ParcelStore) Delete(number int) error {
 
 	const query = `
 	DELETE FROM parcel 
-	WHERE (number = :number AND status = registered)`
+	WHERE (number = :number AND status = "registered")`
 
 	_, err := s.db.Exec(query,
 		sql.Named("number", number),
